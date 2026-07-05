@@ -26,17 +26,17 @@
 
 ---
 
-## Завдання 1 — Налаштувати репортери та запустити тести *(обов'язково)*
+## Завдання 1 — Налаштувати репортери та запустити тести _(обов'язково)_
 
 ### 1.1 Конфігурація
 
 Додати до `playwright.config.ts` секцію `reporter` і налаштування `trace` — кожен репортер під свій сценарій:
 
-| Репортер | Сценарій використання |
-|---|---|
-| `list` | Локальна розробка — швидкий вивід у термінал |
-| `html` | Перегляд і поширення з командою |
-| `junit` (з `outputFile`) | CI-дашборди (Jenkins, GitHub Actions тощо) |
+| Репортер                 | Сценарій використання                        |
+| ------------------------ | -------------------------------------------- |
+| `list`                   | Локальна розробка — швидкий вивід у термінал |
+| `html`                   | Перегляд і поширення з командою              |
+| `junit` (з `outputFile`) | CI-дашборди (Jenkins, GitHub Actions тощо)   |
 
 ```ts
 // playwright.config.ts — додайте ці поля всередину defineConfig({...})
@@ -84,14 +84,16 @@ npx playwright show-trace test-results/<describe-name>-<test-name>-chromium/trac
 
 ### Що здати
 
-- [ ] Скриншот терміналу з результатом прогону.
-- [ ] Файл `test-results/results.xml`.
-- [ ] 3–4 речення: який репортер для якого сценарію і чому саме він.
-- [ ] Власний аналіз впалого тесту за схемою вище.
+- [✅] Скриншот терміналу з результатом прогону: home-work\task_1\Screensho_terminalt_results_first_run.png
+- [✅] Файл `test-results/results.xml`.
+- [✅] 3–4 речення: який репортер для якого сценарію і чому саме він.
+- [✅] Власний аналіз впалого тесту за схемою вище.
 
 ### Мої відповіді — Завдання 1
 
 **Вибір репортерів (3–4 речення):**
+For my analysis I've chosen html reporter. It gives a representive overview of all failed tests, allows to filter by failed states, mentiones an error (reason why each particular test has failed) and indicates a code line where an error occured.
+With trace enabled on failed tests it's also easy to see the failed test history execution and find the locator in the snapshot.
 
 > _Вписати тут..._
 
@@ -101,15 +103,87 @@ npx playwright show-trace test-results/<describe-name>-<test-name>-chromium/trac
 - **Як** впало:
 - **Чому** (root cause):
 
+In total 7 tests have failed. Please, find analysis for each of them below:
+
+1.
+
+- **Що** впало: 3. should display correct logo
+- **Як** впало: Error: element(s) not found getByAltText(/greencity-logo/i).first() Timeout: 5000ms
+- **Чому** (root cause): Incorrect selector getByAltText(/greencity-logo/i).first(). Correct locator should contain getByAltText('/green city logo/i')
+
+2.
+
+- **Що** впало: 7. should display login button
+- **Як** впало: Error: element(s) not found getByRole('link', { name: 'sing in button' }) Timeout: 5000ms
+- **Чому** (root cause): Incorrect selector getByRole('link', { name: 'sing in button' }). The correct selector should be getByRole('img', { name: 'sing in button' }). It should be img instead of link.
+
+3.
+
+- **Що** 10. should home page has search input
+- **Як** впало: Error: element(s) not found getByPlaceholder(/search/i) Timeout: 5000ms
+- **Чому** (root cause): Incorrect selector getByPlaceholder(/search/i). There is no placeholder for a search icon. Another selector should have been used: getByAltText('/search button/i')
+
+4.
+
+- **Що** 1. should display home page text
+- **Як** впало: Error: element(s) not found getByRole('heading', { name: /A new way to grow habits/i }) Timeout: 5000ms
+- **Чому** (root cause): Incorrect selector getByRole('heading', { name: /A new way to grow habits/i }). Correct selector should be getByRole('heading', { name: 'A new way to cultivate useful' }). Text is not correct.
+
+5.
+
+- **Що** 4. Newsletter subscription form accepts email input and Subscribe button is clickable
+- **Як** впало: Error: expect(locator).toHaveValue(expected) failed
+  Locator: getByRole('textbox', { name: /email/i })
+  Expected: "test@example.com"
+  Received: "test123@example.com"
+  Timeout: 5000ms
+- **Чому** (root cause): Incorrect assertion. The value in assertion doesn't match with the one that was entered into an input field: await emailInput.fill('test123@example.com'); await expect(emailInput).toHaveValue('test@example.com'). The email should be updated either in the test step when filling the input field or in the assertion.
+
+6.
+
+- **Що** 1. Footer navigation links are visible
+- **Як** Error: expect(locator).toHaveText(expected) failed
+
+Locator: locator('footer').locator('ul').first().getByRole('link')
+Timeout: 5000ms
+
+- Expected - 5
+
+* Received + 6
+
+  Array [
+
+- "Eco news",
+- "Events",
+- "About Us",
+- "My Space",
+- "UBS Courier",
+
+* " Eco news ",
+* " Events ",
+* " Places ",
+* " About Us ",
+* " My Space ",
+* " UBS Courier ",
+  ]
+
+- **Чому** (root cause): More elements found than expected. There is one extra element found in the actual result - " Places ". It was either just missed during test creation or added by developers after test has been created.
+
+7.
+
+- **Що** 2. Footer "Follow us" social links are visible
+- **Як** впало: Error: element(s) not found locator('footer').getByRole('link', { name: /leenkedin/i }) Timeout: 5000ms
+- **Чому** (root cause): Most probably incorrect selector locator('footer').getByRole('link', { name: /leenkedin/i }). Typo is made in "leenkedin". Correct locator can be getByRole('link', { name: '/linkedin/i' }).
+
 ---
 
-## Завдання 2 — Перевірити свій аналіз через AI-агента *(опційно)*
+## Завдання 2 — Перевірити свій аналіз через AI-агента _(опційно)_
 
 Запустити будь-який AI-агент (Claude Code, Cursor тощо) у проєкті й дати йому промпт нижче.
 
 Промпт навмисно обмежує агента **лише аналізом** — без виправлень, без переписування коду, без пропозицій «давай зроблю». Мета — отримати другу думку про причину падіння, а не делегувати роботу.
 
-### Промпт для агента *(скопіювати без змін)*
+### Промпт для агента _(скопіювати без змін)_
 
 ```
 Analyze the failing Playwright test in this project. Open the HTML report and/or
@@ -130,9 +204,9 @@ Limit the answer to the three parts above and nothing else.
 
 ### Що здати
 
-- [ ] Відповідь агента (скриншот або текст).
-- [ ] **Порівняння з власним аналізом** (3–5 речень): у чому збіглися висновки, у чому розійшлися, чи знайшов агент щось, що ви пропустили (або навпаки).
-- [ ] **Оцінка, чи дотримався агент обмежень**: чи дав він тільки аналіз, чи все ж зісковзнув у пропозиції/виправлення попри заборону в промпті.
+- [✅] Відповідь агента (скриншот або текст).
+- [✅] **Порівняння з власним аналізом** (3–5 речень): у чому збіглися висновки, у чому розійшлися, чи знайшов агент щось, що ви пропустили (або навпаки).
+- [✅] **Оцінка, чи дотримався агент обмежень**: чи дав він тільки аналіз, чи все ж зісковзнув у пропозиції/виправлення попри заборону в промпті.
 
 > Уміння помітити, що агент порушив рамки промпту, — це частина навички роботи з AI-інструментами.
 
@@ -142,25 +216,72 @@ Limit the answer to the three parts above and nothing else.
 
 > _Вставити текст або посилання на скриншот..._
 
+Agent Analysis — Failing Tests (via HTML report / trace only)
+Test: Header › 3. should display correct logo
+WHAT failed: expect(page.getByAltText(/greencity-logo/i).first()).toBeVisible() — locator resolved to zero elements before the 5000ms timeout.
+HOW it failed: Page loaded fully after goto('/#/greenCity'); header, nav, main, and footer all rendered correctly. The header's logo link contains a nested element whose accessible name is "Image green city logo" — no element's alt text matches /greencity-logo/i.
+WHY it failed: Regex expects alt text greencity-logo; actual accessible name is "Image green city logo" — different wording and spacing.
+Test: Header › 7. should display login button
+WHAT failed: expect(page.getByRole('link', { name: 'sing in button' })).toBeVisible().
+HOW it failed: Snapshot at failure shows img "sing in button" in the header menu, and a separate link "Sign up" — no link role element named "sing in button" exists.
+WHY it failed: Role mismatch — "sing in button" is rendered as an img, not a link, so getByRole('link', ...) can't match it.
+Test: Header › 10. should home page has search input
+WHAT failed: expect(page.getByPlaceholder(/search/i)).toBeVisible() (the preceding getByRole('search', ...) assertion in the same test passed).
+HOW it failed: Snapshot shows search "site search" containing only an img child — no textbox element with a placeholder exists anywhere in the tree.
+WHY it failed: The search control is an icon/button, not a text input, so no element has a placeholder for getByPlaceholder to match.
+Test: Main Content Section › 1. should display home page text
+WHAT failed: expect(page.getByRole('heading', { name: /A new way to grow habits/i })).toBeVisible().
+HOW it failed: main contains heading "A new way to cultivate useful habits" [level=1] — a heading exists, just with different wording.
+WHY it failed: Text mismatch: regex expects "grow habits", actual heading reads "cultivate useful habits".
+Test: Main Content Section › 4. Newsletter subscription form...
+WHAT failed: expect(emailInput).toHaveValue('test@example.com').
+HOW it failed: Test fills the input with 'test123@example.com', then asserts the value equals 'test@example.com'. The call log confirms the locator correctly resolved to the email <input>; its actual value was "test123@example.com".
+WHY it failed: The asserted expected value doesn't match the string that was just filled into the same field.
+Test: Footer Section › 1. Footer navigation links are visible
+WHAT failed: expect(footer.locator('ul').first().getByRole('link')).toHaveText([...5 items...]).
+HOW it failed: Locator resolved to 6 elements, not 5. The diff shows an extra " Places " entry, and every actual string carries leading/trailing whitespace (" Eco news " vs expected "Eco news").
+WHY it failed: Two independent mismatches — the expected array omits "Places", and the expected strings don't account for whitespace padding present in the actual link text.
+Test: Footer Section › 2. Footer "Follow us" social links are visible
+WHAT failed: expect(footer.getByRole('link', { name: /leenkedin/i })).toBeVisible().
+HOW it failed: The footer's social menu contains link "LinkedIn link" — present and visible — but nothing matches /leenkedin/i.
+WHY it failed: Typo in the regex (leenkedin) doesn't match the actual accessible name "LinkedIn link".
+
+Comparison with Manual Analysis (Task 1)
+
+All 7 root causes match between the manual analysis and this independent agent pass — no case where the two disagree on why the test failed. One point worth calling out:
+
+Test 6 (footer navigation links): manual analysis correctly caught the extra "Places" element but doesn't mention the second, independent issue visible in the trace diff — every actual link string has leading/trailing whitespace (" Eco news " etc.) that the expected array also doesn't account for. Fixing only the "Places" omission would still leave this test failing on the whitespace mismatch.
+Nothing else was missed in either direction — the agent didn't surface any new failure the manual analysis hadn't already found, aside from the whitespace detail above.
+
 **Порівняння з власним аналізом (3–5 речень):**
 
 > _Вписати тут..._
+
+Comparing the analysis I can see that most of issues were analysed correctly.
+I see that I mainly copy pasted errors from the report as to me they sound descriptive enough while agent used more natural language to describe the error.
+
+I missed one problem with test 6:
+Test 6 (footer navigation links): manual analysis correctly caught the extra "Places" element but doesn't mention the second, independent issue visible in the trace diff — every actual link string has leading/trailing whitespace (" Eco news " etc.) that the expected array also doesn't account for. Fixing only the "Places" omission would still leave this test failing on the whitespace mismatch.
 
 **Оцінка дотримання обмежень:**
 
 > _Вписати тут..._
 
+For me, the agent worked mostly according to the set constraints.
+However, it also suggested comparing its conclusions with my manual analysis.
+The requirements state that it must "limit the answer to the three parts above and nothing else." However, it additionally highlighted what I had missed in my manual analysis.
+
 ---
 
-## Завдання 3 — Виправити помилки *(обов'язково)*
+## Завдання 3 — Виправити помилки _(обов'язково)_
 
 На основі власного аналізу (Завдання 1) і, за бажанням, висновків агента (Завдання 2) виправити всі впалі тести.
 
 ### Що здати
 
-- [ ] Diff або опис змін по кожному виправленому тесту (що саме було не так і як виправлено).
-- [ ] Скриншот успішного прогону (усі тести green).
-- [ ] 1–2 речення: чи збіглися реальні виправлення з вашими початковими гіпотезами про root cause.
+- [✅] Diff або опис змін по кожному виправленому тесту (що саме було не так і як виправлено).
+- [✅] Скриншот успішного прогону (усі тести green).
+- [✅] 1–2 речення: чи збіглися реальні виправлення з вашими початковими гіпотезами про root cause.
 
 ### Мої відповіді — Завдання 3
 
@@ -168,13 +289,56 @@ Limit the answer to the three parts above and nothing else.
 
 > _Вписати diff або опис по кожному тесту..._
 
+1.  Test 3. should display correct logo
+    getByAltText(/greencity-logo/i) is changed for getByAltText(/green city logo/i)
+
+2.  Test 7. should display login button
+    page.getByRole('link', { name: 'sing in button' }) is changed for page.getByRole('img', { name: 'sing in button' })
+
+3.  Test 10. should home page has search input
+    page.getByPlaceholder(/search/i) is changed for page.getByAltText(/search/i)
+
+4.  Test 1. should display home page text
+    page.getByRole("heading", { name: /A new way to grow habits/i }) is changed for page.getByRole("heading", {
+    name: /A new way to cultivate useful habits/i,
+    })
+
+5.  Test 4. Newsletter subscription form accepts email input and Subscribe button is clickable
+    await expect(emailInput).toHaveValue('test@example.com'); is changed for await expect(emailInput).toHaveValue('test123@example.com');
+
+6.  Test 1. Footer navigation links are visible
+    (footer.locator("ul").first().getByRole("link")).toHaveText([
+    "Eco news",
+    "Events",
+    "About Us",
+    "My Space",
+    "UBS Courier",
+    ])
+
+          is changed for
+
+    (footer.locator("ul").first().getByRole("link")).toHaveText([
+    "Eco news ",
+    "Events ",
+    "Places ",
+    "About Us ",
+    "My Space ",
+    "UBS Courier ",
+    ])
+
+7.  Test 2. Footer "Follow us" social links are visible
+
+footer.getByRole('link', { name: /leenkedin/i }) is changed for footer.getByRole("link", { name: /linkedin/i })
+
 **Чи збіглось з початковою гіпотезою:**
 
 > _Вписати тут..._
 
+Yes, everything worked after applied fixes
+
 ---
 
-## Завдання 4 — Додати власний репортер *(опційно)*
+## Завдання 4 — Додати власний репортер _(опційно)_
 
 Реалізувати власний репортер — клас, що `implements Reporter`. Він має:
 
@@ -197,6 +361,7 @@ mkdir reports
 Скелет нижче дає сигнатури методів і типи імпортів — логіку треба дописати самостійно.
 
 > **Підказки:**
+>
 > - Загальна кількість тестів — у документації [`Suite`](https://playwright.dev/docs/api/class-suite).
 > - Статуси — `result.status` (`'passed' | 'failed' | 'timedOut' | 'skipped' | 'interrupted'`).
 > - Назва тесту — `test.title`.
@@ -204,8 +369,13 @@ mkdir reports
 ```ts
 // reports/summary-reporter.ts
 import type {
-  Reporter, FullConfig, Suite, TestCase, TestResult, FullResult,
-} from '@playwright/test/reporter';
+  Reporter,
+  FullConfig,
+  Suite,
+  TestCase,
+  TestResult,
+  FullResult,
+} from "@playwright/test/reporter";
 
 class SummaryReporter implements Reporter {
   // TODO: поля для лічильників passed / skipped і масиву назв впалих тестів
@@ -252,15 +422,15 @@ reporter: [
 
 ## Підсумок: що здавати
 
-| # | Артефакт | Завдання |
-|---|---|---|
-| 1 | Репозиторій: конфіг, тести, власний репортер | Усі |
-| 2 | README з відповідями (вписати прямо в цей файл): вибір репортерів, аналіз падіння, порівняння з агентом, опис фіксу | 1, 2, 3 |
-| 3 | Скриншот терміналу з результатом прогону тестів | 1 |
-| 4 | Скриншоти HTML-репорту та Trace Viewer впалого тесту | 1 |
-| 5 | Скриншот успішного прогону (всі тести green) | 3 |
-| 6 | Скриншот терміналу з виводом власного репортера | 4 |
-| 7 | Файл `test-results/results.xml` | 1 |
+| #   | Артефакт                                                                                                            | Завдання |
+| --- | ------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | Репозиторій: конфіг, тести, власний репортер                                                                        | Усі      |
+| 2   | README з відповідями (вписати прямо в цей файл): вибір репортерів, аналіз падіння, порівняння з агентом, опис фіксу | 1, 2, 3  |
+| 3   | Скриншот терміналу з результатом прогону тестів                                                                     | 1        |
+| 4   | Скриншоти HTML-репорту та Trace Viewer впалого тесту                                                                | 1        |
+| 5   | Скриншот успішного прогону (всі тести green)                                                                        | 3        |
+| 6   | Скриншот терміналу з виводом власного репортера                                                                     | 4        |
+| 7   | Файл `test-results/results.xml`                                                                                     | 1        |
 
 ---
 
@@ -286,16 +456,16 @@ Learn to configure Playwright's built-in reporters, run tests with artifact coll
 
 ---
 
-## Task 1 — Configure Reporters and Run Tests *(required)*
+## Task 1 — Configure Reporters and Run Tests _(required)_
 
 ### 1.1 Configuration
 
 Add a `reporter` section and a `trace` setting to `playwright.config.ts` — each reporter for its own scenario:
 
-| Reporter | Use case |
-|---|---|
-| `list` | Local development — fast terminal output |
-| `html` | Viewing and sharing with the team |
+| Reporter                    | Use case                                      |
+| --------------------------- | --------------------------------------------- |
+| `list`                      | Local development — fast terminal output      |
+| `html`                      | Viewing and sharing with the team             |
 | `junit` (with `outputFile`) | CI dashboards (Jenkins, GitHub Actions, etc.) |
 
 ```ts
@@ -363,13 +533,13 @@ Before asking an agent or a colleague, you must **independently** describe one f
 
 ---
 
-## Task 2 — Validate Your Analysis with an AI Agent *(optional)*
+## Task 2 — Validate Your Analysis with an AI Agent _(optional)_
 
 Run any AI agent (Claude Code, Cursor, etc.) in the project and give it the prompt below.
 
 The prompt intentionally restricts the agent to **analysis only** — no fixes, no rewrites, no "let me do it" offers. The goal is to get a second opinion on the failure cause, not to delegate the work.
 
-### Agent Prompt *(copy without changes)*
+### Agent Prompt _(copy without changes)_
 
 ```
 Analyze the failing Playwright test in this project. Open the HTML report and/or
@@ -412,7 +582,7 @@ Limit the answer to the three parts above and nothing else.
 
 ---
 
-## Task 3 — Fix the Bugs *(required)*
+## Task 3 — Fix the Bugs _(required)_
 
 Based on your own analysis (Task 1) and, optionally, the agent's conclusions (Task 2), fix all failing tests.
 
@@ -434,7 +604,7 @@ Based on your own analysis (Task 1) and, optionally, the agent's conclusions (Ta
 
 ---
 
-## Task 4 — Add a Custom Reporter *(optional)*
+## Task 4 — Add a Custom Reporter _(optional)_
 
 Implement a custom reporter — a class that `implements Reporter`. It must:
 
@@ -457,6 +627,7 @@ mkdir reports
 The skeleton below provides method signatures and import types — you must implement the logic yourself.
 
 > **Hints:**
+>
 > - Total test count — see the [`Suite`](https://playwright.dev/docs/api/class-suite) API docs.
 > - Statuses — `result.status` (`'passed' | 'failed' | 'timedOut' | 'skipped' | 'interrupted'`).
 > - Test name — `test.title`.
@@ -464,8 +635,13 @@ The skeleton below provides method signatures and import types — you must impl
 ```ts
 // reports/summary-reporter.ts
 import type {
-  Reporter, FullConfig, Suite, TestCase, TestResult, FullResult,
-} from '@playwright/test/reporter';
+  Reporter,
+  FullConfig,
+  Suite,
+  TestCase,
+  TestResult,
+  FullResult,
+} from "@playwright/test/reporter";
 
 class SummaryReporter implements Reporter {
   // TODO: fields for passed / skipped counters and array of failed test names
@@ -512,12 +688,12 @@ reporter: [
 
 ## Deliverables Summary
 
-| # | Artifact | Task |
-|---|---|---|
-| 1 | Repository: config, tests, custom reporter | All |
-| 2 | README with answers (written directly in this file): reporter choices, failure analysis, agent comparison, fix description | 1, 2, 3 |
-| 3 | Terminal screenshot with the test run result | 1 |
-| 4 | Screenshots of the HTML report and Trace Viewer for the failing test | 1 |
-| 5 | Screenshot of a successful run (all tests green) | 3 |
-| 6 | Terminal screenshot showing the custom reporter output | 4 |
-| 7 | `test-results/results.xml` file | 1 |
+| #   | Artifact                                                                                                                   | Task    |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1   | Repository: config, tests, custom reporter                                                                                 | All     |
+| 2   | README with answers (written directly in this file): reporter choices, failure analysis, agent comparison, fix description | 1, 2, 3 |
+| 3   | Terminal screenshot with the test run result                                                                               | 1       |
+| 4   | Screenshots of the HTML report and Trace Viewer for the failing test                                                       | 1       |
+| 5   | Screenshot of a successful run (all tests green)                                                                           | 3       |
+| 6   | Terminal screenshot showing the custom reporter output                                                                     | 4       |
+| 7   | `test-results/results.xml` file                                                                                            | 1       |
